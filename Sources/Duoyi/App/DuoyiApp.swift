@@ -10,8 +10,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct DuoyiApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var store = TranslationStore()
+    private var storeState = State(initialValue: TranslationStore())
     @AppStorage(AppAppearance.storageKey) private var appearanceRawValue = AppAppearance.system.rawValue
+    @AppStorage("autoTranslate") private var autoTranslate = true
+
+    private var store: TranslationStore { storeState.wrappedValue }
 
     private var appearance: AppAppearance {
         AppAppearance(rawValue: appearanceRawValue) ?? .system
@@ -19,8 +22,13 @@ struct DuoyiApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            TranslatorPanel(store: store, appearance: appearance)
-                .preferredColorScheme(appearance.colorScheme)
+            if store.isPinned {
+                PinnedMenuBarCard(store: store, appearance: appearance)
+                    .preferredColorScheme(appearance.colorScheme)
+            } else {
+                TranslatorPanel(store: store, appearance: appearance, isPinnedWindow: false)
+                    .preferredColorScheme(appearance.colorScheme)
+            }
         } label: {
             MenuBarIcon()
         }
@@ -29,8 +37,22 @@ struct DuoyiApp: App {
             translationCommands
         }
 
+        Window("双译", id: TranslatorWindowID.pinned) {
+            if store.isPinned {
+                TranslatorPanel(store: store, appearance: appearance, isPinnedWindow: true)
+                    .preferredColorScheme(appearance.colorScheme)
+            } else {
+                Color.clear
+                    .frame(width: 1, height: 1)
+            }
+        }
+        .windowStyle(.hiddenTitleBar)
+        .windowResizability(.contentSize)
+        .defaultSize(width: 600, height: 480)
+        .restorationBehavior(.disabled)
+
         Settings {
-            PreferencesView()
+            PreferencesView(store: store)
                 .preferredColorScheme(appearance.colorScheme)
         }
     }
@@ -44,8 +66,19 @@ struct DuoyiApp: App {
             .keyboardShortcut(.return, modifiers: .command)
             .disabled(!store.hasInput)
 
+            Button("粘贴并翻译") {
+                store.pasteFromClipboard(autoTranslate: autoTranslate)
+            }
+            .keyboardShortcut("v", modifiers: [.command, .shift])
+
+            Button("合并原文换行") {
+                store.mergeSourceLineBreaks(autoTranslate: autoTranslate)
+            }
+            .keyboardShortcut("m", modifiers: [.command, .shift])
+            .disabled(!store.sourceText.hasCollapsibleLineBreaks)
+
             Button("交换语言") {
-                store.swapLanguages()
+                store.swapLanguages(autoTranslate: autoTranslate)
             }
             .keyboardShortcut("x", modifiers: [.command, .shift])
 
@@ -55,7 +88,104 @@ struct DuoyiApp: App {
                 store.copyTranslation()
             }
             .keyboardShortcut("c", modifiers: [.command, .shift])
-            .disabled(store.translatedText.isEmpty)
+            .disabled(!store.hasAnyTranslation)
+        }
+    }
+}
+
+private struct PinnedMenuBarCard: View {
+    @Bindable var store: TranslationStore
+    let appearance: AppAppearance
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
+
+    private var theme: DuoyiTheme { DuoyiTheme(colorScheme: colorScheme) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: DuoyiTheme.controlRadius, style: .continuous)
+                        .fill(theme.accentSoftFill)
+                        .frame(width: 24, height: 24)
+                    Image(systemName: "pin.fill")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(theme.brandAccent)
+                }
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("双译已置顶悬浮显示")
+                        .font(.system(size: 13, weight: .semibold))
+                    Text("切换其他应用时不自动收起")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            VStack(spacing: 6) {
+                Button {
+                    let menuBarWindow = NSApp.keyWindow
+                    openWindow(id: TranslatorWindowID.pinned)
+                    NSApp.activate(ignoringOtherApps: true)
+                    menuBarWindow?.orderOut(nil)
+                } label: {
+                    Label("激活置顶悬浮窗", systemImage: "macwindow.on.rectangle")
+                        .font(.system(size: 12, weight: .medium))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 28)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.regular)
+
+                Button {
+                    store.isPinned = false
+                    dismissWindow(id: TranslatorWindowID.pinned)
+                } label: {
+                    Label("取消置顶，回到菜单栏", systemImage: "pin.slash")
+                        .font(.system(size: 12, weight: .medium))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 28)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.regular)
+            }
+
+            Rectangle()
+                .fill(theme.hairline)
+                .frame(height: 1)
+
+            HStack {
+                SettingsLink {
+                    Label("偏好设置…", systemImage: "gearshape")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                Button(role: .destructive) {
+                    NSApplication.shared.terminate(nil)
+                } label: {
+                    Label("退出双译", systemImage: "power")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(.red)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(14)
+        .frame(width: 276)
+        .background {
+            ZStack {
+                Rectangle().fill(.ultraThickMaterial)
+                theme.windowTint
+            }
+        }
+        .background {
+            WindowAppearanceSynchronizer(appearance: appearance)
+                .allowsHitTesting(false)
         }
     }
 }

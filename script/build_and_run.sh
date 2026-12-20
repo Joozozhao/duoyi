@@ -32,12 +32,42 @@ swift build
 BUILD_BINARY="$(swift build --show-bin-path)/$APP_NAME"
 
 mkdir -p "$INSTALL_DIR"
+ICON_BACKUP_DIR="$(mktemp -d)"
+trap 'rm -rf "$ICON_BACKUP_DIR"' EXIT
+
+for existing_icon in \
+  "$APP_RESOURCES/DuoyiIconLight.icns" \
+  "$APP_RESOURCES/DuoyiIconDark.icns"; do
+  if [ -f "$existing_icon" ]; then
+    cp "$existing_icon" "$ICON_BACKUP_DIR/$(basename "$existing_icon")"
+  fi
+done
+
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_MACOS" "$APP_RESOURCES"
 cp "$BUILD_BINARY" "$APP_BINARY"
-cp "$ICON_SOURCE_DIR/Immersive_Translate_vKzpm8q6m3_icns-f99327bb96.icns" "$APP_RESOURCES/DuoyiIconLight.icns"
-cp "$ICON_SOURCE_DIR/Immersive_Translate_VjySKucpig_icns-8cb0107679.icns" "$APP_RESOURCES/DuoyiIconDark.icns"
+
+LIGHT_ICON_SRC="$ICON_SOURCE_DIR/Immersive_Translate_vKzpm8q6m3_icns-f99327bb96.icns"
+DARK_ICON_SRC="$ICON_SOURCE_DIR/Immersive_Translate_VjySKucpig_icns-8cb0107679.icns"
+
+if [ -f "$LIGHT_ICON_SRC" ]; then
+  cp "$LIGHT_ICON_SRC" "$APP_RESOURCES/DuoyiIconLight.icns"
+elif [ -f "$ICON_BACKUP_DIR/DuoyiIconLight.icns" ]; then
+  cp "$ICON_BACKUP_DIR/DuoyiIconLight.icns" "$APP_RESOURCES/DuoyiIconLight.icns"
+fi
+
+if [ -f "$DARK_ICON_SRC" ]; then
+  cp "$DARK_ICON_SRC" "$APP_RESOURCES/DuoyiIconDark.icns"
+elif [ -f "$ICON_BACKUP_DIR/DuoyiIconDark.icns" ]; then
+  cp "$ICON_BACKUP_DIR/DuoyiIconDark.icns" "$APP_RESOURCES/DuoyiIconDark.icns"
+fi
+
 chmod +x "$APP_BINARY"
+
+ICON_PLIST_ENTRY=""
+if [ -f "$APP_RESOURCES/DuoyiIconLight.icns" ]; then
+  ICON_PLIST_ENTRY=$'  <key>CFBundleIconFile</key>\n  <string>DuoyiIconLight.icns</string>'
+fi
 
 cat >"$INFO_PLIST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -52,8 +82,7 @@ cat >"$INFO_PLIST" <<PLIST
   <string>双译</string>
   <key>CFBundleDisplayName</key>
   <string>双译</string>
-  <key>CFBundleIconFile</key>
-  <string>DuoyiIconLight.icns</string>
+$ICON_PLIST_ENTRY
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>LSMinimumSystemVersion</key>
