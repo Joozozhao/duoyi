@@ -5,11 +5,33 @@ import SwiftUI
 final class ShortcutAwareTextView: NSTextView {
     var isShowingPlaceholder = false
     var autoFocusOnWindowKey = false
+    var placeholderText: String = "" {
+        didSet {
+            if oldValue != placeholderText {
+                needsDisplay = true
+            }
+        }
+    }
     var onCopyAll: (() -> Void)?
     var onSubmit: (() -> Void)?
     var onEscape: (() -> Void)?
 
     private var windowKeyObserver: NSObjectProtocol?
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        if isEditable, string.isEmpty, !hasMarkedText(), !placeholderText.isEmpty {
+            let attributes: [NSAttributedString.Key: Any] = [
+                .font: font ?? NSFont.systemFont(ofSize: 15),
+                .foregroundColor: NSColor.tertiaryLabelColor
+            ]
+            let origin = NSPoint(
+                x: textContainerInset.width + (textContainer?.lineFragmentPadding ?? 0),
+                y: textContainerInset.height
+            )
+            (placeholderText as NSString).draw(at: origin, withAttributes: attributes)
+        }
+    }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         super.viewWillMove(toWindow: newWindow)
@@ -60,7 +82,7 @@ final class ShortcutAwareTextView: NSTextView {
     }
 
     func applyTemporaryHighlights(_ ranges: [HighlightRange]) {
-        guard let layoutManager else { return }
+        guard let layoutManager, !hasMarkedText() else { return }
         let fullLength = (string as NSString).length
         let fullRange = NSRange(location: 0, length: fullLength)
 
@@ -159,6 +181,8 @@ final class ShortcutAwareTextView: NSTextView {
 
 struct AlignedTextEditor: NSViewRepresentable {
     @Binding var text: String
+    let placeholder: String
+    let textRevision: Int
     let font: NSFont
     let lineSpacing: CGFloat
     let textInset: NSSize
@@ -170,6 +194,8 @@ struct AlignedTextEditor: NSViewRepresentable {
 
     init(
         text: Binding<String>,
+        placeholder: String = "",
+        textRevision: Int = 0,
         font: NSFont,
         lineSpacing: CGFloat = 4,
         textInset: NSSize,
@@ -180,6 +206,8 @@ struct AlignedTextEditor: NSViewRepresentable {
         onEscape: (() -> Void)? = nil
     ) {
         _text = text
+        self.placeholder = placeholder
+        self.textRevision = textRevision
         self.font = font
         self.lineSpacing = lineSpacing
         self.textInset = textInset
@@ -217,6 +245,7 @@ struct AlignedTextEditor: NSViewRepresentable {
         let textView = ShortcutAwareTextView(frame: .zero, textContainer: textContainer)
         textView.delegate = context.coordinator
         textView.autoFocusOnWindowKey = autoFocus
+        textView.placeholderText = placeholder
         textView.onSubmit = onSubmit
         textView.onEscape = onEscape
         textView.font = font
@@ -250,6 +279,10 @@ struct AlignedTextEditor: NSViewRepresentable {
         )
 
         textView.applyTemporaryHighlights(highlightedRanges)
+        context.coordinator.lastAppliedRevision = textRevision
+        context.coordinator.lastFont = font
+        context.coordinator.lastLineSpacing = lineSpacing
+        context.coordinator.lastTextInset = textInset
         context.coordinator.lastRenderedHighlights = highlightedRanges
         context.coordinator.lastFocusTrigger = focusTrigger
 
@@ -262,37 +295,58 @@ struct AlignedTextEditor: NSViewRepresentable {
             return
         }
 
-        context.coordinator.parent = self
+        let coordinator = context.coordinator
+        coordinator.parent = self
         textView.autoFocusOnWindowKey = autoFocus
+        textView.placeholderText = placeholder
         textView.onSubmit = onSubmit
         textView.onEscape = onEscape
-        textView.font = font
-        textView.textContainerInset = textInset
-        textView.textContainer?.lineFragmentPadding = 0
 
-        let paragraphStyle = makeParagraphStyle()
-        let attributes = makeTypingAttributes(paragraphStyle: paragraphStyle)
-        textView.defaultParagraphStyle = paragraphStyle
-        textView.typingAttributes = attributes
+        let styleChanged =
+            coordinator.lastFont != font ||
+            coordinator.lastLineSpacing != lineSpacing ||
+            coordinator.lastTextInset != textInset
 
+        let attributes = makeTypingAttributes(paragraphStyle: makeParagraphStyle())
+
+        if styleChanged, !textView.hasMarkedText() {
+            let paragraphStyle = makeParagraphStyle()
+            textView.font = font
+            textView.textContainerInset = textInset
+            textView.textContainer?.lineFragmentPadding = 0
+            textView.defaultParagraphStyle = paragraphStyle
+            textView.typingAttributes = makeTypingAttributes(paragraphStyle: paragraphStyle)
+            coordinator.lastFont = font
+            coordinator.lastLineSpacing = lineSpacing
+            coordinator.lastTextInset = textInset
+        }
+
+        // Only replace textStorage on explicit programmatic updates (clear/swap/paste/merge/history/clamp).
+        // Never overwrite textView during user typing or active IME composition.
         var didUpdateText = false
-        if textView.string != text {
-            context.coordinator.isApplyingSwiftUIValue = true
-            let attributed = NSAttributedString(string: text, attributes: attributes)
-            textView.textStorage?.setAttributedString(attributed)
-            let endPosition = (text as NSString).length
-            textView.setSelectedRange(NSRange(location: endPosition, length: 0))
-            context.coordinator.isApplyingSwiftUIValue = false
-            didUpdateText = true
+        if textRevision != coordinator.lastAppliedRevision {
+            coordinator.lastAppliedRevision = textRevision
+            if textView.string != text || textView.hasMarkedText() {
+                coordinator.isApplyingSwiftUIValue = true
+                textView.unmarkText()
+                let attributed = NSAttributedString(string: text, attributes: attributes)
+                textView.textStorage?.setAttributedString(attributed)
+                let endPosition = (text as NSString).length
+                textView.setSelectedRange(NSRange(location: endPosition, length: 0))
+                textView.needsDisplay = true
+                coordinator.isApplyingSwiftUIValue = false
+                didUpdateText = true
+            }
         }
 
-        if didUpdateText || context.coordinator.lastRenderedHighlights != highlightedRanges {
+        if !textView.hasMarkedText(),
+           (didUpdateText || coordinator.lastRenderedHighlights != highlightedRanges) {
             textView.applyTemporaryHighlights(highlightedRanges)
-            context.coordinator.lastRenderedHighlights = highlightedRanges
+            coordinator.lastRenderedHighlights = highlightedRanges
         }
 
-        if focusTrigger != context.coordinator.lastFocusTrigger {
-            context.coordinator.lastFocusTrigger = focusTrigger
+        if focusTrigger != coordinator.lastFocusTrigger {
+            coordinator.lastFocusTrigger = focusTrigger
             DispatchQueue.main.async { [weak textView] in
                 textView?.focusNow()
             }
@@ -317,6 +371,10 @@ struct AlignedTextEditor: NSViewRepresentable {
     final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: AlignedTextEditor
         var isApplyingSwiftUIValue = false
+        var lastAppliedRevision = 0
+        var lastFont: NSFont?
+        var lastLineSpacing: CGFloat = 0
+        var lastTextInset: NSSize = .zero
         var lastRenderedHighlights: [HighlightRange] = []
         var lastFocusTrigger = 0
 
@@ -329,7 +387,15 @@ struct AlignedTextEditor: NSViewRepresentable {
                   let textView = notification.object as? NSTextView else {
                 return
             }
-            parent.text = textView.string
+            textView.needsDisplay = true
+            // Do not push uncommitted IME composition text to SwiftUI; wait for final commit.
+            guard !textView.hasMarkedText() else {
+                return
+            }
+            let updated = textView.string
+            if parent.text != updated {
+                parent.text = updated
+            }
         }
     }
 }

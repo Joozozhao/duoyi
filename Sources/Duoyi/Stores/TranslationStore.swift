@@ -30,6 +30,7 @@ final class TranslationStore {
     private(set) var isPrimaryStale = false
     private(set) var isSecondaryStale = false
     private(set) var focusTrigger = 0
+    private(set) var sourceTextRevision = 0
     private(set) var recentHistory: [TranslationHistoryItem] = []
 
     private var lastTranslatedDirection: TranslationDirection?
@@ -186,7 +187,7 @@ final class TranslationStore {
 
     func handleSourceChanged(autoTranslate: Bool) {
         if sourceText.count > characterLimit {
-            sourceText = String(sourceText.prefix(characterLimit))
+            setSourceTextProgrammatically(String(sourceText.prefix(characterLimit)))
             return
         }
 
@@ -386,7 +387,7 @@ final class TranslationStore {
         }
 
         suppressNextSourceChange = true
-        sourceText = previousTranslation
+        setSourceTextProgrammatically(previousTranslation)
         translatedText = previousSource
         if currentEngine == .both {
             secondaryTranslatedText = previousSource
@@ -409,7 +410,7 @@ final class TranslationStore {
     func clear() {
         stopSpeaking()
         suppressNextSourceChange = true
-        sourceText = ""
+        setSourceTextProgrammatically("")
         clearOutputs()
         isPrimaryStale = false
         isSecondaryStale = false
@@ -434,7 +435,7 @@ final class TranslationStore {
         if sourceText == limited {
             beginTranslation()
         } else {
-            sourceText = limited
+            setSourceTextProgrammatically(limited)
             if !autoTranslate {
                 beginTranslation()
             }
@@ -445,7 +446,7 @@ final class TranslationStore {
     func mergeSourceLineBreaks(autoTranslate: Bool) {
         let merged = sourceText.collapsingHardLineBreaks()
         guard !merged.isEmpty, merged != sourceText else { return }
-        sourceText = merged
+        setSourceTextProgrammatically(merged)
         if !autoTranslate {
             beginTranslation()
         }
@@ -513,7 +514,7 @@ final class TranslationStore {
         cancelPendingWork()
 
         suppressNextSourceChange = true
-        sourceText = item.sourceText
+        setSourceTextProgrammatically(item.sourceText)
         translatedText = item.translatedText
         secondaryTranslatedText = item.secondaryTranslatedText
         alternativeTranslations = []
@@ -608,6 +609,11 @@ final class TranslationStore {
     }
 
     // MARK: - Private helpers
+
+    private func setSourceTextProgrammatically(_ newValue: String) {
+        sourceText = newValue
+        sourceTextRevision &+= 1
+    }
 
     private func toggleSpeak(_ text: String, isChinese: Bool, target: SpeakingTarget) {
         if speakingTarget == target {

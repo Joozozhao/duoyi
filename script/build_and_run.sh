@@ -8,7 +8,7 @@ fi
 
 APP_NAME="Duoyi"
 BUNDLE_ID="com.joozo.duoyi"
-MIN_SYSTEM_VERSION="15.0"
+MIN_SYSTEM_VERSION="26.0"
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 # iCloud File Provider 会在工作区内的 .app 上写 Finder 元数据，进而破坏登录项所需的代码签名。

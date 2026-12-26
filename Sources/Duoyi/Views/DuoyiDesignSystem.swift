@@ -5,23 +5,23 @@ struct DuoyiTheme: Sendable {
 
     var isDark: Bool { colorScheme == .dark }
 
-    // MARK: - Radii
-    static let windowRadius: CGFloat = 16
-    static let cardRadius: CGFloat = 12
-    static let subCardRadius: CGFloat = 8
-    static let controlRadius: CGFloat = 6
+    // MARK: - Concentric Spatial Radii (macOS 27.3)
+    static let windowRadius: CGFloat = 22
+    static let platterRadius: CGFloat = 16
+    static let subPlatterRadius: CGFloat = 13
+    static let trayRadius: CGFloat = 11
 
     // MARK: - Brand & Semantic Accents
     var brandAccent: Color {
         isDark
-            ? Color(red: 0.365, green: 0.565, blue: 0.945) // #5D90F1 Soft Indigo
-            : Color(red: 0.184, green: 0.400, blue: 0.910) // #2F66E8 Refined Cobalt
+            ? Color(red: 0.369, green: 0.573, blue: 0.965) // #5E92F6
+            : Color(red: 0.169, green: 0.392, blue: 0.925) // #2B64EC
     }
 
     var confirmedGreen: Color {
         isDark
             ? Color(red: 0.204, green: 0.827, blue: 0.600) // #34D399
-            : Color(red: 0.086, green: 0.639, blue: 0.290) // #16A34A
+            : Color(red: 0.082, green: 0.620, blue: 0.278) // #159E47
     }
 
     var localEngineTint: Color {
@@ -40,137 +40,101 @@ struct DuoyiTheme: Sendable {
             : Color(red: 0.851, green: 0.467, blue: 0.024) // #D97706
     }
 
-    var primaryButtonGradient: LinearGradient {
+    // MARK: - macOS 27.3 Ambient Backdrop & High-Contrast Spatial Platters
+    var windowAmbientWash: Color {
+        isDark
+            ? Color(red: 0.082, green: 0.098, blue: 0.136).opacity(0.60)
+            : Color(red: 0.940, green: 0.960, blue: 0.992).opacity(0.46)
+    }
+
+    var windowSpecularStroke: LinearGradient {
         LinearGradient(
             colors: isDark
-                ? [Color(red: 0.341, green: 0.541, blue: 0.949), Color(red: 0.243, green: 0.439, blue: 0.886)]
-                : [Color(red: 0.231, green: 0.455, blue: 0.949), Color(red: 0.149, green: 0.357, blue: 0.878)],
-            startPoint: .top,
-            endPoint: .bottom
+                ? [Color.white.opacity(0.24), Color.white.opacity(0.08)]
+                : [Color.white.opacity(0.88), Color(red: 0.62, green: 0.71, blue: 0.86).opacity(0.35)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
         )
     }
 
-    var primaryButtonShadow: Color {
-        brandAccent.opacity(isDark ? 0.28 : 0.26)
+    var sourcePlatterFill: Color {
+        isDark
+            ? Color.white.opacity(0.075)
+            : Color.white.opacity(0.78)
     }
 
-    // MARK: - Surface Colors (Porcelain Slate / Midnight Slate)
-    var windowTint: Color {
+    var targetPlatterFill: Color {
         isDark
-            ? Color(red: 0.098, green: 0.112, blue: 0.142).opacity(0.84)
-            : Color(red: 0.945, green: 0.958, blue: 0.980).opacity(0.76)
+            ? Color(red: 0.36, green: 0.55, blue: 0.98).opacity(0.095)
+            : Color(red: 0.925, green: 0.952, blue: 1.0).opacity(0.72)
     }
 
-    var windowStroke: Color {
+    var targetPlatterBaseDark: Color {
         isDark
-            ? Color.white.opacity(0.13)
-            : Color(red: 0.68, green: 0.75, blue: 0.86).opacity(0.45)
+            ? Color.white.opacity(0.045)
+            : Color.clear
     }
 
-    var containerStroke: Color {
+    var subPlatterFill: Color {
         isDark
-            ? Color(red: 0.45, green: 0.55, blue: 0.74).opacity(0.22)
-            : Color(red: 0.76, green: 0.82, blue: 0.91).opacity(0.70)
+            ? Color.white.opacity(0.068)
+            : Color.white.opacity(0.76)
     }
 
-    var containerShadow: Color {
+    var platterSpecularRim: LinearGradient {
+        LinearGradient(
+            colors: isDark
+                ? [Color.white.opacity(0.20), Color.white.opacity(0.05)]
+                : [Color.white.opacity(0.92), Color(red: 0.55, green: 0.65, blue: 0.82).opacity(0.20)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
+    var platterShadow: Color {
         isDark
-            ? Color.black.opacity(0.26)
-            : Color(red: 0.10, green: 0.18, blue: 0.35).opacity(0.055)
+            ? Color.black.opacity(0.28)
+            : Color(red: 0.08, green: 0.16, blue: 0.36).opacity(0.06)
+    }
+
+    var insetTrayFill: Color {
+        isDark
+            ? Color.black.opacity(0.22)
+            : Color(red: 0.12, green: 0.22, blue: 0.44).opacity(0.040)
+    }
+
+    var insetTrayBorder: Color {
+        isDark
+            ? Color.white.opacity(0.08)
+            : Color.white.opacity(0.65)
     }
 
     var hairline: Color {
         isDark
-            ? Color(red: 0.55, green: 0.65, blue: 0.82).opacity(0.16)
-            : Color(red: 0.72, green: 0.79, blue: 0.89).opacity(0.45)
-    }
-
-    var sourceSurface: Color {
-        isDark
-            ? Color(red: 0.148, green: 0.164, blue: 0.198)
-            : Color(red: 0.996, green: 0.998, blue: 1.0)
-    }
-
-    var sourceHeaderTint: Color {
-        isDark
-            ? Color.white.opacity(0.022)
-            : Color(red: 0.980, green: 0.986, blue: 0.995)
-    }
-
-    var targetSurface: Color {
-        isDark
-            ? Color(red: 0.118, green: 0.136, blue: 0.174)
-            : Color(red: 0.945, green: 0.962, blue: 0.990)
-    }
-
-    var targetHeaderTint: Color {
-        isDark
-            ? Color(red: 0.104, green: 0.124, blue: 0.164)
-            : Color(red: 0.922, green: 0.945, blue: 0.984)
-    }
-
-    var subSurface: Color {
-        isDark
-            ? Color.white.opacity(0.048)
-            : Color.white.opacity(0.80)
-    }
-
-    var subSurfaceBorder: Color {
-        isDark
-            ? Color(red: 0.50, green: 0.60, blue: 0.80).opacity(0.18)
-            : Color(red: 0.78, green: 0.84, blue: 0.93).opacity(0.65)
-    }
-
-    var drawerSurface: Color {
-        isDark
-            ? Color(red: 0.092, green: 0.108, blue: 0.142).opacity(0.86)
-            : Color(red: 0.916, green: 0.939, blue: 0.978).opacity(0.55)
-    }
-
-    var sourceDrawerSurface: Color {
-        isDark
-            ? Color(red: 0.125, green: 0.140, blue: 0.172).opacity(0.85)
-            : Color(red: 0.964, green: 0.974, blue: 0.990).opacity(0.75)
-    }
-
-    var pillFill: Color {
-        isDark
-            ? Color.white.opacity(0.075)
-            : Color(red: 0.14, green: 0.24, blue: 0.44).opacity(0.055)
-    }
-
-    var pillHoverFill: Color {
-        isDark
-            ? Color.white.opacity(0.13)
-            : Color(red: 0.14, green: 0.24, blue: 0.44).opacity(0.095)
-    }
-
-    var iconHoverFill: Color {
-        isDark
-            ? Color.white.opacity(0.095)
-            : Color(red: 0.14, green: 0.24, blue: 0.44).opacity(0.07)
-    }
-
-    var accentSoftFill: Color {
-        brandAccent.opacity(isDark ? 0.20 : 0.11)
-    }
-
-    var accentHoverFill: Color {
-        brandAccent.opacity(isDark ? 0.28 : 0.17)
-    }
-
-    var greenSoftFill: Color {
-        confirmedGreen.opacity(isDark ? 0.20 : 0.12)
+            ? Color.white.opacity(0.10)
+            : Color(red: 0.12, green: 0.22, blue: 0.44).opacity(0.08)
     }
 
     var badgeMutedFill: Color {
         isDark
-            ? Color.white.opacity(0.085)
-            : Color(red: 0.14, green: 0.24, blue: 0.44).opacity(0.06)
+            ? Color.white.opacity(0.10)
+            : Color(red: 0.12, green: 0.22, blue: 0.44).opacity(0.065)
+    }
+
+    var accentSoftFill: Color {
+        brandAccent.opacity(isDark ? 0.22 : 0.12)
+    }
+
+    var rowHoverFill: Color {
+        isDark
+            ? Color.white.opacity(0.08)
+            : Color(red: 0.12, green: 0.22, blue: 0.44).opacity(0.06)
     }
 }
 
-struct HoverIconButton: View {
+// MARK: - Native macOS 27.3 Liquid Glass Controls
+
+struct GlassCircleButton: View {
     let systemName: String
     let size: CGFloat
     let iconSize: CGFloat
@@ -183,16 +147,11 @@ struct HoverIconButton: View {
     let action: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
-    private var hoverState = State(initialValue: false)
-    private var isHovered: Bool {
-        get { hoverState.wrappedValue }
-        nonmutating set { hoverState.wrappedValue = newValue }
-    }
 
     init(
         systemName: String,
-        size: CGFloat = 26,
-        iconSize: CGFloat = 12.5,
+        size: CGFloat = 28,
+        iconSize: CGFloat = 12,
         iconWeight: Font.Weight = .medium,
         isActive: Bool = false,
         activeColor: Color? = nil,
@@ -214,66 +173,45 @@ struct HoverIconButton: View {
     }
 
     private var theme: DuoyiTheme { DuoyiTheme(colorScheme: colorScheme) }
-    private var resolvedActiveColor: Color { activeColor ?? theme.brandAccent }
+    private var resolvedTint: Color { activeColor ?? theme.brandAccent }
 
     var body: some View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: iconSize, weight: iconWeight))
-                .foregroundStyle(foregroundColor)
+                .foregroundStyle(isActive ? Color.white : .primary)
                 .frame(width: size, height: size)
-                .background(
-                    RoundedRectangle(cornerRadius: DuoyiTheme.controlRadius, style: .continuous)
-                        .fill(backgroundColor)
+                .glassEffect(
+                    isActive
+                        ? .regular.tint(resolvedTint).interactive()
+                        : .regular.interactive(),
+                    in: .circle
                 )
-                .contentShape(RoundedRectangle(cornerRadius: DuoyiTheme.controlRadius, style: .continuous))
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .disabled(isDisabled)
         .opacity(isDisabled ? 0.42 : 1.0)
-        .onHover { hovering in
-            withAnimation(.easeOut(duration: 0.12)) {
-                isHovered = hovering
-            }
-        }
         .help(helpText)
         .accessibilityLabel(accessibilityText)
     }
-
-    private var foregroundColor: Color {
-        if isActive {
-            return resolvedActiveColor
-        }
-        return isHovered && !isDisabled ? .primary : .secondary
-    }
-
-    private var backgroundColor: Color {
-        guard !isDisabled else { return .clear }
-        if isActive {
-            return resolvedActiveColor.opacity(theme.isDark ? (isHovered ? 0.28 : 0.20) : (isHovered ? 0.17 : 0.11))
-        }
-        return isHovered ? theme.iconHoverFill : .clear
-    }
 }
 
-struct HoverPillButton: View {
+struct GlassPillButton: View {
     let title: String
     let systemName: String
+    let height: CGFloat
     let isConfirmed: Bool
     let helpText: String
     let accessibilityText: String
     let action: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
-    private var hoverState = State(initialValue: false)
-    private var isHovered: Bool {
-        get { hoverState.wrappedValue }
-        nonmutating set { hoverState.wrappedValue = newValue }
-    }
 
     init(
         title: String,
         systemName: String,
+        height: CGFloat = 24,
         isConfirmed: Bool = false,
         helpText: String,
         accessibilityText: String? = nil,
@@ -281,6 +219,7 @@ struct HoverPillButton: View {
     ) {
         self.title = title
         self.systemName = systemName
+        self.height = height
         self.isConfirmed = isConfirmed
         self.helpText = helpText
         self.accessibilityText = accessibilityText ?? title
@@ -297,145 +236,97 @@ struct HoverPillButton: View {
                 Text(title)
                     .font(.system(size: 11.5, weight: .medium))
             }
-            .foregroundStyle(isConfirmed ? theme.confirmedGreen : (isHovered ? .primary : .secondary))
-            .padding(.horizontal, 8)
-            .frame(height: 22)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(isConfirmed ? theme.greenSoftFill : (isHovered ? theme.pillHoverFill : theme.pillFill))
+            .foregroundStyle(isConfirmed ? Color.white : .primary)
+            .padding(.horizontal, 9)
+            .frame(height: height)
+            .glassEffect(
+                isConfirmed
+                    ? .regular.tint(theme.confirmedGreen).interactive()
+                    : .regular.interactive(),
+                in: .capsule
             )
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .onHover { hovering in
-            withAnimation(.easeOut(duration: 0.12)) {
-                isHovered = hovering
-            }
-        }
         .help(helpText)
         .accessibilityLabel(accessibilityText)
     }
 }
 
-struct HoverIconMenuLabel: View {
+struct GlassCircleMenuLabel: View {
     let systemName: String
     let size: CGFloat
     let iconSize: CGFloat
 
-    @Environment(\.colorScheme) private var colorScheme
-    private var hoverState = State(initialValue: false)
-    private var isHovered: Bool {
-        get { hoverState.wrappedValue }
-        nonmutating set { hoverState.wrappedValue = newValue }
-    }
-
-    init(systemName: String, size: CGFloat = 26, iconSize: CGFloat = 12.5) {
+    init(systemName: String, size: CGFloat = 28, iconSize: CGFloat = 12) {
         self.systemName = systemName
         self.size = size
         self.iconSize = iconSize
     }
 
-    private var theme: DuoyiTheme { DuoyiTheme(colorScheme: colorScheme) }
-
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: iconSize, weight: .medium))
-            .foregroundStyle(isHovered ? .primary : .secondary)
+            .foregroundStyle(.primary)
             .frame(width: size, height: size)
-            .background(
-                RoundedRectangle(cornerRadius: DuoyiTheme.controlRadius, style: .continuous)
-                    .fill(isHovered ? theme.iconHoverFill : .clear)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: DuoyiTheme.controlRadius, style: .continuous))
-            .onHover { hovering in
-                withAnimation(.easeOut(duration: 0.12)) {
-                    isHovered = hovering
-                }
-            }
+            .glassEffect(.regular.interactive(), in: .circle)
+            .contentShape(Circle())
     }
 }
 
-struct HoverCapsuleMenuLabel: View {
+struct GlassCapsuleMenuLabel: View {
     let systemName: String?
     let title: String
-    let isEmphasized: Bool
+    let height: CGFloat
+    let tintColor: Color?
 
-    @Environment(\.colorScheme) private var colorScheme
-    private var hoverState = State(initialValue: false)
-    private var isHovered: Bool {
-        get { hoverState.wrappedValue }
-        nonmutating set { hoverState.wrappedValue = newValue }
-    }
-
-    init(systemName: String? = nil, title: String, isEmphasized: Bool = false) {
+    init(
+        systemName: String? = nil,
+        title: String,
+        height: CGFloat = 28,
+        tintColor: Color? = nil
+    ) {
         self.systemName = systemName
         self.title = title
-        self.isEmphasized = isEmphasized
+        self.height = height
+        self.tintColor = tintColor
     }
 
-    private var theme: DuoyiTheme { DuoyiTheme(colorScheme: colorScheme) }
-
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 4.5) {
             if let systemName {
                 Image(systemName: systemName)
                     .font(.system(size: 10.5, weight: .semibold))
             }
             Text(title)
-                .font(.system(size: 11.5, weight: .medium))
+                .font(.system(size: 12, weight: .medium))
                 .lineLimit(1)
             Image(systemName: "chevron.down")
                 .font(.system(size: 8.5, weight: .bold))
                 .opacity(0.65)
         }
-        .foregroundStyle(isEmphasized ? theme.brandAccent : (isHovered ? .primary : .secondary))
-        .padding(.horizontal, 8)
-        .frame(height: 24)
-        .background(
-            Capsule(style: .continuous)
-                .fill(
-                    isEmphasized
-                        ? (isHovered ? theme.accentHoverFill : theme.accentSoftFill)
-                        : (isHovered ? theme.pillHoverFill : theme.pillFill)
-                )
+        .foregroundStyle(tintColor != nil ? Color.white : .primary)
+        .padding(.horizontal, 10)
+        .frame(height: height)
+        .glassEffect(
+            tintColor.map { .regular.tint($0).interactive() } ?? .regular.interactive(),
+            in: .capsule
         )
         .contentShape(Capsule())
-        .onHover { hovering in
-            withAnimation(.easeOut(duration: 0.12)) {
-                isHovered = hovering
-            }
-        }
     }
 }
 
-struct HoverShareIconLabel: View {
+struct GlassShareCircleLabel: View {
     let isDisabled: Bool
-
-    @Environment(\.colorScheme) private var colorScheme
-    private var hoverState = State(initialValue: false)
-    private var isHovered: Bool {
-        get { hoverState.wrappedValue }
-        nonmutating set { hoverState.wrappedValue = newValue }
-    }
-
-    private var theme: DuoyiTheme { DuoyiTheme(colorScheme: colorScheme) }
 
     var body: some View {
         Image(systemName: "square.and.arrow.up")
-            .font(.system(size: 12.5, weight: .medium))
-            .foregroundStyle(isHovered && !isDisabled ? .primary : .secondary)
-            .frame(width: 26, height: 26)
-            .background(
-                RoundedRectangle(cornerRadius: DuoyiTheme.controlRadius, style: .continuous)
-                    .fill(isHovered && !isDisabled ? theme.iconHoverFill : .clear)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: DuoyiTheme.controlRadius, style: .continuous))
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(.primary)
+            .frame(width: 28, height: 28)
+            .glassEffect(.regular.interactive(), in: .circle)
+            .contentShape(Circle())
             .opacity(isDisabled ? 0.42 : 1.0)
-            .onHover { hovering in
-                withAnimation(.easeOut(duration: 0.12)) {
-                    isHovered = hovering
-                }
-            }
     }
 }
 
@@ -452,11 +343,11 @@ struct PartOfSpeechBadge: View {
             .font(.system(size: 10.5, weight: .semibold))
             .foregroundStyle(isAccent ? theme.brandAccent : .secondary)
             .lineLimit(1)
-            .frame(minWidth: 36)
-            .padding(.horizontal, 5)
-            .frame(height: 18)
+            .frame(minWidth: 38)
+            .padding(.horizontal, 6)
+            .frame(height: 19)
             .background(
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                Capsule(style: .continuous)
                     .fill(isAccent ? theme.accentSoftFill : theme.badgeMutedFill)
             )
     }
@@ -472,16 +363,16 @@ struct KeyCapBadge: View {
     var body: some View {
         Text(keys)
             .font(.system(size: 11.5, weight: .medium, design: .rounded))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 2.5)
+            .foregroundStyle(.primary.opacity(0.78))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
             .background(
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                Capsule(style: .continuous)
                     .fill(theme.badgeMutedFill)
             )
             .overlay {
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .strokeBorder(theme.hairline, lineWidth: 1)
+                Capsule(style: .continuous)
+                    .strokeBorder(theme.hairline, lineWidth: 0.75)
             }
     }
 }

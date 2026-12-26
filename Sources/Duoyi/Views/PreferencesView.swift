@@ -26,7 +26,7 @@ struct PreferencesView: View {
 
     var body: some View {
         Form {
-            Section("翻译引擎") {
+            Section {
                 Picker("翻译方式", selection: $engineRawValue) {
                     ForEach(TranslationEngine.allCases) { engine in
                         Text(engine.title)
@@ -45,9 +45,11 @@ struct PreferencesView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+            } header: {
+                Label("翻译引擎", systemImage: "globe")
             }
 
-            Section("翻译与显示") {
+            Section {
                 Toggle("输入后自动翻译", isOn: $autoTranslate)
                 Text("关闭后，可按 Command-Return 或点击“翻译”。")
                     .font(.caption)
@@ -62,9 +64,11 @@ struct PreferencesView: View {
                 Text("使用 Google 翻译或双引擎对照时，一并展示备选译法与多词性词典释义。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            } header: {
+                Label("翻译与显示", systemImage: "character.book.closed")
             }
 
-            Section("语音朗读") {
+            Section {
                 Picker("英文口音", selection: $speechAccentRawValue) {
                     ForEach(SpeechAccent.allCases) { accent in
                         Text(accent.title)
@@ -84,9 +88,11 @@ struct PreferencesView: View {
                 Text(selectedVoiceSource.description)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            } header: {
+                Label("语音朗读", systemImage: "waveform")
             }
 
-            Section("外观") {
+            Section {
                 Picker("界面外观", selection: $appearanceRawValue) {
                     ForEach(AppAppearance.allCases) { appearance in
                         Text(appearance.title)
@@ -98,9 +104,11 @@ struct PreferencesView: View {
                 Text("此设置会同时应用到菜单栏翻译面板、置顶悬浮窗和设置窗口。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            } header: {
+                Label("外观", systemImage: "sparkles.rectangle.stack")
             }
 
-            Section("启动") {
+            Section {
                 Toggle(
                     "登录时自动启动双译",
                     isOn: Binding(
@@ -118,6 +126,8 @@ struct PreferencesView: View {
                     Button("打开“登录项”设置") {
                         loginItem.openLoginItemsSettings()
                     }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.capsule)
                 }
 
                 if let errorMessage = loginItem.errorMessage {
@@ -125,9 +135,11 @@ struct PreferencesView: View {
                         .font(.caption)
                         .foregroundStyle(.red)
                 }
+            } header: {
+                Label("启动", systemImage: "power.circle")
             }
 
-            Section("快捷键与操作") {
+            Section {
                 LabeledContent("立即翻译") { KeyCapBadge(keys: "⌘ ↩") }
                 LabeledContent("粘贴并翻译") { KeyCapBadge(keys: "⇧ ⌘ V") }
                 LabeledContent("合并原文换行") { KeyCapBadge(keys: "⇧ ⌘ M") }
@@ -135,26 +147,36 @@ struct PreferencesView: View {
                 LabeledContent("复制全文译文") { KeyCapBadge(keys: "⇧ ⌘ C") }
                 LabeledContent("交换语言") { KeyCapBadge(keys: "⇧ ⌘ X") }
                 LabeledContent("收起菜单栏面板") { KeyCapBadge(keys: "Esc") }
+            } header: {
+                Label("快捷键与操作", systemImage: "command")
             }
 
-            Section("数据与应用") {
-                HStack {
-                    Button("清空最近翻译记录（\(store.recentHistory.count)）") {
-                        store.clearHistory()
-                    }
-                    .disabled(store.recentHistory.isEmpty)
+            Section {
+                GlassEffectContainer(spacing: 8) {
+                    HStack {
+                        Button("清空最近翻译记录（\(store.recentHistory.count)）") {
+                            store.clearHistory()
+                        }
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.capsule)
+                        .disabled(store.recentHistory.isEmpty)
 
-                    Spacer()
+                        Spacer()
 
-                    Button("退出双译", role: .destructive) {
-                        NSApplication.shared.terminate(nil)
+                        Button("退出双译", role: .destructive) {
+                            NSApplication.shared.terminate(nil)
+                        }
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.capsule)
                     }
                 }
+            } header: {
+                Label("数据与应用", systemImage: "externaldrive")
             }
         }
         .formStyle(.grouped)
         .padding(20)
-        .frame(width: 500)
+        .frame(width: 510)
         .onAppear {
             NSApp.activate(ignoringOtherApps: true)
             loginItem.refresh()

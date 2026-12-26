@@ -48,7 +48,7 @@ struct DuoyiApp: App {
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
-        .defaultSize(width: 600, height: 480)
+        .defaultSize(width: 620, height: 495)
         .restorationBehavior(.disabled)
 
         Settings {
@@ -103,57 +103,53 @@ private struct PinnedMenuBarCard: View {
     private var theme: DuoyiTheme { DuoyiTheme(colorScheme: colorScheme) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: DuoyiTheme.controlRadius, style: .continuous)
-                        .fill(theme.accentSoftFill)
-                        .frame(width: 24, height: 24)
-                    Image(systemName: "pin.fill")
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .foregroundStyle(theme.brandAccent)
-                }
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Image(systemName: "pin.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 28, height: 28)
+                    .glassEffect(.regular.tint(theme.brandAccent), in: .circle)
 
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text("双译已置顶悬浮显示")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 13.5, weight: .semibold))
                     Text("切换其他应用时不自动收起")
-                        .font(.system(size: 11))
+                        .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                 }
             }
 
-            VStack(spacing: 6) {
-                Button {
-                    let menuBarWindow = NSApp.keyWindow
-                    openWindow(id: TranslatorWindowID.pinned)
-                    NSApp.activate(ignoringOtherApps: true)
-                    menuBarWindow?.orderOut(nil)
-                } label: {
-                    Label("激活置顶悬浮窗", systemImage: "macwindow.on.rectangle")
-                        .font(.system(size: 12, weight: .medium))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 28)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.regular)
+            GlassEffectContainer(spacing: 8) {
+                VStack(spacing: 8) {
+                    Button {
+                        let menuBarWindow = NSApp.keyWindow
+                        openWindow(id: TranslatorWindowID.pinned)
+                        NSApp.activate(ignoringOtherApps: true)
+                        menuBarWindow?.orderOut(nil)
+                    } label: {
+                        Label("激活置顶悬浮窗", systemImage: "macwindow.on.rectangle")
+                            .font(.system(size: 12, weight: .semibold))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 24)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .buttonBorderShape(.capsule)
+                    .tint(theme.brandAccent)
 
-                Button {
-                    store.isPinned = false
-                    dismissWindow(id: TranslatorWindowID.pinned)
-                } label: {
-                    Label("取消置顶，回到菜单栏", systemImage: "pin.slash")
-                        .font(.system(size: 12, weight: .medium))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 28)
+                    Button {
+                        store.isPinned = false
+                        dismissWindow(id: TranslatorWindowID.pinned)
+                    } label: {
+                        Label("取消置顶，回到菜单栏", systemImage: "pin.slash")
+                            .font(.system(size: 12, weight: .medium))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 24)
+                    }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.capsule)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
             }
-
-            Rectangle()
-                .fill(theme.hairline)
-                .frame(height: 1)
 
             HStack {
                 SettingsLink {
@@ -174,13 +170,14 @@ private struct PinnedMenuBarCard: View {
                 }
                 .buttonStyle(.plain)
             }
+            .padding(.top, 2)
         }
-        .padding(14)
-        .frame(width: 276)
+        .padding(16)
+        .frame(width: 284)
         .background {
             ZStack {
-                Rectangle().fill(.ultraThickMaterial)
-                theme.windowTint
+                Rectangle().fill(.ultraThinMaterial)
+                theme.windowAmbientWash
             }
         }
         .background {
